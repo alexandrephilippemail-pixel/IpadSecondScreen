@@ -1,0 +1,27 @@
+workflows:
+  ios-unsigned:
+    name: Build iPadSecondScreen IPA
+    max_build_duration: 20
+    instance_type: mac_mini_m2
+    environment:
+      xcode: 15.4
+    scripts:
+      - name: Compiler sans signature
+        script: |
+          xcodebuild clean build \
+            -project iPadSecondScreen.xcodeproj \
+            -scheme iPadSecondScreen \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            IPHONEOS_DEPLOYMENT_TARGET=12.0 \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+      - name: Créer le fichier .ipa
+        script: |
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/iPadSecondScreen.app Payload/
+          zip -r iPadSecondScreen.ipa Payload
+    artifacts:
+      - iPadSecondScreen.ipa
